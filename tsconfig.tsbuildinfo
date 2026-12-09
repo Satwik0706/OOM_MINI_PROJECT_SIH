@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/gisspatialmap.tsx","./src/components/landmarkproposalmodal.tsx","./src/components/nationaldashboard.tsx","./src/components/reportsandguide.tsx","./src/components/roleloginportal.tsx","./src/components/workflowproposals.tsx","./src/data/nlamsdata.ts","./src/types/nlams.ts","./src/utils/geohelpers.ts"],"version":"5.6.3"}

@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-ivory: #e5e8ce;
+  --surface-ivory: #f2f4e3;
+  --elevated-ivory: #fafbf3;
+  --border-sage: #cfd4b4;
+  --text-sage: #789575;
+  --text-sage-dark: #485f46;
+  --text-sage-deep: #2d3d2b;
+}
+
+html,
+body {
+  background-color: var(--bg-ivory);
+  color: var(--text-sage);
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+}
+
+/* Custom subtle sage scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #dce1c4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #9bb398;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #789575;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #2d3d2b !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
