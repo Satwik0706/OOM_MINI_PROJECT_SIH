@@ -109,6 +109,17 @@ export function App() {
     setTimeout(() => setToast(null), 3400);
   };
 
+  const handleStateChange = (nextState: string) => {
+    setSelectedState(nextState);
+    if (nextState !== 'All States & UTs') {
+      const currentMatches = selectedProject?.state === nextState;
+      if (!currentMatches) {
+        const firstInState = projects.find((p) => p.state === nextState);
+        if (firstInState) setSelectedProjectId(firstInState.id);
+      }
+    }
+  };
+
   const handleLogin = (roleId: UserRoleId, userName: string) => {
     setActiveRoleId(roleId);
     setLoggedInName(userName);
@@ -322,7 +333,7 @@ export function App() {
     <div className="min-h-screen bg-ivory-bg text-sage flex flex-col">
       {/* Clean Top Bar */}
       <header className="sticky top-0 z-40 border-b border-ivory-border bg-ivory-surface/95 backdrop-blur-md no-print">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mx-auto flex max-w-[1360px] flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage text-[#fafbf3] shadow-sm">
@@ -339,7 +350,7 @@ export function App() {
             <div className="flex flex-wrap items-center gap-2 lg:hidden">
               <select
                 value={selectedState}
-                onChange={(e) => setSelectedState(e.target.value)}
+                onChange={(e) => handleStateChange(e.target.value)}
                 className="rounded-xl border border-ivory-border bg-ivory-elevated px-2.5 py-1.5 text-xs font-semibold text-sage-deep"
                 aria-label="Filter by State"
               >
@@ -385,7 +396,7 @@ export function App() {
           <div className="hidden lg:flex items-center gap-2">
             <select
               value={selectedState}
-              onChange={(e) => setSelectedState(e.target.value)}
+              onChange={(e) => handleStateChange(e.target.value)}
               className="rounded-xl border border-ivory-border bg-ivory-elevated px-3 py-2 text-xs font-semibold text-sage-deep focus:border-sage focus:outline-none"
               aria-label="Filter by State"
             >
@@ -416,7 +427,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-8 sm:px-6">
         {activeTab === 'dashboard' && (
           <NationalDashboard
             projects={projects}
@@ -475,7 +486,7 @@ export function App() {
       </main>
 
       <footer className="border-t border-ivory-border bg-ivory-surface/70 py-4 px-4 no-print">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-xs text-sage">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 text-xs text-sage">
           <span>
             NLAMS India • Logged in as <strong>{loggedInName}</strong> ({activeRole.shortTitle})
           </span>

@@ -33,11 +33,20 @@ export type WorkflowStageId =
 export interface WorkflowStageMeta {
   id: WorkflowStageId;
   order: number;
+  phaseOrder: number;
+  phaseTitle: string;
   label: string;
   shortLabel: string;
   legalRef: string;
+  whatHappens: string;
   ownerRole: UserRoleId;
   slaDays: number;
+}
+
+export interface WorkflowPhaseMeta {
+  order: number;
+  title: string;
+  stageIds: WorkflowStageId[];
 }
 
 export type ProjectSector =

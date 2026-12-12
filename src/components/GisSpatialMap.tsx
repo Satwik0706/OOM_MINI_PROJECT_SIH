@@ -58,6 +58,7 @@ export const GisSpatialMap: React.FC<GisSpatialMapProps> = ({
 
   const activeProject =
     projects.find((p) => p.id === selectedProjectId) ?? visibleProjects[0] ?? projects[0];
+  const activeStageMeta = activeProject ? getStageMeta(activeProject.stage) : null;
   const selectedParcel =
     parcels.find((p) => p.id === selectedParcelId) ?? visibleParcels[0] ?? parcels[0];
 
@@ -365,6 +366,21 @@ export const GisSpatialMap: React.FC<GisSpatialMapProps> = ({
                   <div className="font-bold text-sage-deep">Action for Departments</div>
                   <p className="mt-1 text-sage-dark">{activeProjectConsequences.departmentalAction}</p>
                 </div>
+                {activeStageMeta && (
+                  <div className="rounded-2xl border border-sage border-l-4 border-l-sage bg-[#fafbf3] p-3.5 space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-sage">
+                        {activeStageMeta.phaseTitle}
+                      </span>
+                      <span className="rounded-full bg-sage px-2 py-0.5 text-[10px] font-bold text-[#fafbf3]">
+                        Step {activeStageMeta.order}: {activeStageMeta.shortLabel}
+                      </span>
+                    </div>
+                    <p className="text-xs text-sage-deep leading-relaxed">
+                      <strong>What happens:</strong> {activeStageMeta.whatHappens}
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap gap-2.5 pt-1">

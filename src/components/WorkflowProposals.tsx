@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -18,6 +18,7 @@ import {
 } from '../types/nlams';
 import { getNextStage, getStageMeta, ROLES, WORKFLOW_STAGES } from '../data/nlamsData';
 import { computeProjectConsequences } from '../utils/geoHelpers';
+import { WorkflowPhaseGuide } from './WorkflowPhaseGuide';
 
 interface WorkflowProposalsProps {
   projects: AcquisitionProject[];
@@ -44,6 +45,13 @@ export const WorkflowProposals: React.FC<WorkflowProposalsProps> = ({
 }) => {
   const [search, setSearch] = useState('');
   const [remark, setRemark] = useState('');
+  const [inspectedStage, setInspectedStage] = useState<WorkflowStageId | null>(null);
+
+  useEffect(() => {
+    setInspectedStage(null);
+  }, [selectedProject.id, selectedProject.stage]);
+
+  const highlightedStageId = inspectedStage ?? selectedProject.stage;
 
   const filteredProjects = useMemo(() => {
     return projects.filter((p) => {
@@ -134,10 +142,10 @@ export const WorkflowProposals: React.FC<WorkflowProposalsProps> = ({
         )}
       </div>
 
-      {/* Two-Column Layout */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* Three-Column Layout: Projects/States | Details & Steps | Hardcoded Phase Guide */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* Left: Project Selector */}
-        <div className="lg:col-span-4 rounded-3xl border border-ivory-border bg-ivory-surface p-5 shadow-card space-y-4">
+        <div className="lg:col-span-3 rounded-3xl border border-ivory-border bg-ivory-surface p-4 shadow-card space-y-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-sage" />
             <input
@@ -149,45 +157,55 @@ export const WorkflowProposals: React.FC<WorkflowProposalsProps> = ({
             />
           </div>
 
-          <div className="space-y-2.5 max-h-[600px] overflow-y-auto pr-1">
-            {filteredProjects.map((p) => {
-              const active = p.id === selectedProject.id;
-              const stage = getStageMeta(p.stage);
-              const isNewProposal = p.stage === 'PROPOSAL_SUBMITTED';
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => onSelectProject(p)}
-                  className={`w-full rounded-2xl border p-4 text-left transition ${
-                    active
-                      ? 'border-sage bg-ivory-elevated shadow-sm ring-1 ring-sage/30'
-                      : 'border-ivory-border/70 bg-ivory-elevated/50 hover:bg-ivory-elevated'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs font-semibold text-sage">
-                    <span>{p.state}</span>
-                    <span className="flex items-center gap-1.5">
-                      {isNewProposal && (
-                        <span className="rounded-full bg-status-warn/20 px-2 py-0.5 text-[10px] font-bold text-status-warn">
-                          NEW
-                        </span>
-                      )}
-                      Step {stage.order}/8
-                    </span>
-                  </div>
-                  <div className="mt-1 text-sm font-bold text-sage-deep line-clamp-2">{p.name}</div>
-                  <div className="mt-2 text-xs text-sage-dark">
-                    {p.acquiredHa} / {p.proposedHa} Ha • {p.affectedFamilies} families
-                  </div>
-                </button>
-              );
-            })}
+          <div className="space-y-2.5 max-h-[640px] overflow-y-auto pr-1">
+            {filteredProjects.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-ivory-border bg-ivory-elevated/50 p-4 text-center text-xs text-sage-dark">
+                No projects found for {selectedState === 'All States & UTs' ? 'this search' : selectedState}.
+              </div>
+            ) : (
+              filteredProjects.map((p) => {
+                const active = p.id === selectedProject.id;
+                const stage = getStageMeta(p.stage);
+                const isNewProposal = p.stage === 'PROPOSAL_SUBMITTED';
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectProject(p);
+                      setInspectedStage(null);
+                    }}
+                    className={`w-full rounded-2xl border p-3.5 text-left transition ${
+                      active
+                        ? 'border-sage bg-ivory-elevated shadow-sm ring-2 ring-sage/30'
+                        : 'border-ivory-border/70 bg-ivory-elevated/50 hover:bg-ivory-elevated'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-xs font-semibold text-sage">
+                      <span className={active ? 'font-bold text-sage-deep' : ''}>{p.state}</span>
+                      <span className="flex items-center gap-1.5">
+                        {isNewProposal && (
+                          <span className="rounded-full bg-status-warn/20 px-2 py-0.5 text-[10px] font-bold text-status-warn">
+                            NEW
+                          </span>
+                        )}
+                        Step {stage.order}/8
+                      </span>
+                    </div>
+                    <div className="mt-1 text-sm font-bold text-sage-deep line-clamp-2">{p.name}</div>
+                    <div className="mt-2 text-xs text-sage-dark">
+                      {p.acquiredHa} / {p.proposedHa} Ha • {p.affectedFamilies} families
+                    </div>
+                  </button>
+                );
+              })
+            )}
           </div>
         </div>
 
-        {/* Right: Selected Project + Consequences + Action */}
-        <div className="lg:col-span-8 space-y-6">
-          <div className="rounded-3xl border border-ivory-border bg-ivory-surface p-6 sm:p-7 shadow-card space-y-6">
+        {/* Center: Selected Project + Consequences + Action */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="rounded-3xl border border-ivory-border bg-ivory-surface p-5 sm:p-6 shadow-card space-y-6">
             <div className="border-b border-ivory-border pb-4">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-sage">
                 <span>{selectedProject.code}</span>
@@ -214,9 +232,9 @@ export const WorkflowProposals: React.FC<WorkflowProposalsProps> = ({
             </div>
 
             {/* Project Consequences Card (Visible to All Departments) */}
-            <div className="rounded-2xl border border-sage/35 bg-gradient-to-br from-[#f6f7ea] to-[#eef1da] p-5 space-y-3.5">
+            <div className="rounded-2xl border border-sage/35 bg-gradient-to-br from-[#f6f7ea] to-[#eef1da] p-4 sm:p-5 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-sage-deep">
+                <h4 className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-sage-deep">
                   <AlertTriangle className="h-4 w-4 text-status-warn" />
                   Departmental Consequences & Impact Analysis
                 </h4>
@@ -233,7 +251,7 @@ export const WorkflowProposals: React.FC<WorkflowProposalsProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 text-xs">
                 <div className="rounded-xl border border-ivory-border bg-[#fafbf3] p-3.5">
                   <div className="flex items-center gap-1.5 font-bold text-sage-deep">
                     <Users className="h-3.5 w-3.5 text-sage" /> Social Impact
@@ -261,35 +279,45 @@ export const WorkflowProposals: React.FC<WorkflowProposalsProps> = ({
 
             {/* 8 Steps Grid */}
             <div>
-              <h4 className="text-sm font-bold text-sage-deep">
-                Current Progress: Step {currentStageMeta.order} of 8 — {currentStageMeta.label}
-              </h4>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-sm font-bold text-sage-deep">
+                  Current Progress: Step {currentStageMeta.order} of 8 — {currentStageMeta.label}
+                </h4>
+                <span className="text-[11px] font-medium text-sage">
+                  Click any step to highlight on right
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
                 {WORKFLOW_STAGES.map((st) => {
                   const isDone = st.order < currentStageMeta.order || selectedProject.stage === 'POSSESSION_HANDED';
                   const isCurrent = st.id === selectedProject.stage && selectedProject.stage !== 'POSSESSION_HANDED';
+                  const isHighlighted = st.id === highlightedStageId;
                   return (
-                    <div
+                    <button
                       key={st.id}
-                      className={`rounded-2xl border p-3.5 transition ${
-                        isCurrent
+                      type="button"
+                      onClick={() => setInspectedStage(st.id === selectedProject.stage ? null : st.id)}
+                      className={`rounded-2xl border p-3 text-left transition ${
+                        isHighlighted
+                          ? 'border-sage bg-ivory-elevated ring-2 ring-sage/40 shadow-sm'
+                          : isCurrent
                           ? 'border-sage bg-ivory-elevated ring-2 ring-sage/30'
                           : isDone
-                          ? 'border-status-ok/40 bg-status-ok/10'
-                          : 'border-ivory-border/70 bg-ivory-elevated/40 opacity-75'
+                          ? 'border-status-ok/40 bg-status-ok/10 hover:border-sage'
+                          : 'border-ivory-border/70 bg-ivory-elevated/40 opacity-80 hover:opacity-100 hover:border-sage/60'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs font-bold text-sage-dark">
                         <span>Step {st.order}</span>
                         {isDone ? (
                           <CheckCircle2 className="h-4 w-4 text-status-ok" />
-                        ) : isCurrent ? (
+                        ) : isCurrent || isHighlighted ? (
                           <Sparkles className="h-4 w-4 text-sage" />
                         ) : null}
                       </div>
-                      <div className="mt-1.5 text-sm font-bold text-sage-deep">{st.shortLabel}</div>
-                      <div className="mt-0.5 text-xs text-sage">{st.legalRef}</div>
-                    </div>
+                      <div className="mt-1.5 text-sm font-bold text-sage-deep leading-snug">{st.shortLabel}</div>
+                      <div className="mt-0.5 text-[11px] text-sage">{st.legalRef}</div>
+                    </button>
                   );
                 })}
               </div>
@@ -368,6 +396,18 @@ export const WorkflowProposals: React.FC<WorkflowProposalsProps> = ({
               )}
             </div>
           </div>
+        </div>
+
+        {/* Right: Hardcoded 4-Phase & 8-Step Legal Guide */}
+        <div className="lg:col-span-4">
+          <WorkflowPhaseGuide
+            project={selectedProject}
+            highlightedStageId={highlightedStageId}
+            onSelectStage={(stageId) =>
+              setInspectedStage(stageId === selectedProject.stage ? null : stageId)
+            }
+            onResetToProjectStage={() => setInspectedStage(null)}
+          />
         </div>
       </div>
     </div>

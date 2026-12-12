@@ -6,6 +6,7 @@ import {
   GovApiIntegration,
   LandParcel,
   RoleDefinition,
+  WorkflowPhaseMeta,
   WorkflowStageId,
   WorkflowStageMeta,
 } from '../types/nlams';
@@ -88,76 +89,131 @@ export const ROLES: RoleDefinition[] = [
   },
 ];
 
+export const WORKFLOW_PHASES: WorkflowPhaseMeta[] = [
+  {
+    order: 1,
+    title: 'Phase 1: Planning & Impact Assessment',
+    stageIds: ['PROPOSAL_SUBMITTED', 'DIGITAL_SCRUTINY'],
+  },
+  {
+    order: 2,
+    title: 'Phase 2: Official Notices & Objections',
+    stageIds: ['SEC11_NOTIFIED', 'SEC19_DECLARED'],
+  },
+  {
+    order: 3,
+    title: 'Phase 3: Valuation & Payment',
+    stageIds: ['AWARD_DECLARED', 'COMPENSATION_DISBURSED'],
+  },
+  {
+    order: 4,
+    title: 'Phase 4: Resettlement & Handover',
+    stageIds: ['RR_IN_PROGRESS', 'POSSESSION_HANDED'],
+  },
+];
+
 export const WORKFLOW_STAGES: WorkflowStageMeta[] = [
   {
     id: 'PROPOSAL_SUBMITTED',
     order: 1,
+    phaseOrder: 1,
+    phaseTitle: 'Phase 1: Planning & Impact Assessment',
     label: 'Proposal Submitted',
     shortLabel: 'Proposal',
     legalRef: 'Sec 4 / DPR Filing',
+    whatHappens:
+      'The government or requiring body (such as NHAI) identifies the land needed for a public project (like a highway, dam, or railway) and prepares a Detailed Project Report (DPR). Under Section 4 of the RFCTLARR Act, the government issues a formal notification to start the preliminary investigation.',
     ownerRole: 'PIA',
     slaDays: 15,
   },
   {
     id: 'DIGITAL_SCRUTINY',
     order: 2,
+    phaseOrder: 1,
+    phaseTitle: 'Phase 1: Planning & Impact Assessment',
     label: 'Digital Scrutiny & SIA',
     shortLabel: 'Scrutiny & SIA',
     legalRef: 'Sec 4–8 RFCTLARR',
+    whatHappens:
+      "SIA stands for Social Impact Assessment. Before taking the land, experts consult local communities (Gram Sabhas/municipalities) to evaluate how the project will affect people's livelihoods, homes, and the environment. An independent expert group scrutinizes this report (Sections 4 to 8) to confirm the project genuinely serves a public purpose and requires the minimum amount of land. (Note: National Highway projects under the NH Act generally bypass this SIA step).",
     ownerRole: 'STATE_NODAL',
     slaDays: 45,
   },
   {
     id: 'SEC11_NOTIFIED',
     order: 3,
+    phaseOrder: 2,
+    phaseTitle: 'Phase 2: Official Notices & Objections',
     label: 'Preliminary Notification',
     shortLabel: 'Sec 11 / 3A',
     legalRef: 'Sec 11(1) / NH Act 3A',
+    whatHappens:
+      'This is the Preliminary Notification published in the official gazette and local newspapers. It publicly announces the government’s intention to acquire specific plots of land. Once issued, landowners are restricted from selling the land or making major structural changes to it.',
     ownerRole: 'STATE_NODAL',
     slaDays: 30,
   },
   {
     id: 'SEC19_DECLARED',
     order: 4,
+    phaseOrder: 2,
+    phaseTitle: 'Phase 2: Official Notices & Objections',
     label: 'Final Declaration',
     shortLabel: 'Sec 19 / 3D',
     legalRef: 'Sec 19(1) / NH Act 3D',
+    whatHappens:
+      'After hearing and resolving objections from landowners (which happens between Step 3 and Step 4), the government issues the Final Declaration of acquisition. Once Section 19(1) or Section 3D is published, the acquisition is legally confirmed—under the NH Act, ownership of the land officially vests with the Central Government at this stage.',
     ownerRole: 'DISTRICT_CALA',
     slaDays: 60,
   },
   {
     id: 'AWARD_DECLARED',
     order: 5,
+    phaseOrder: 3,
+    phaseTitle: 'Phase 3: Valuation & Payment',
     label: 'Award Declared & Assessed',
     shortLabel: 'Award Declared',
     legalRef: 'Sec 23 / 3G Award',
+    whatHappens:
+      'The District Collector or Competent Authority calculates the exact market value of the land, plus any trees, buildings, and solatium (an extra statutory compensation, typically 100% of the land value under RFCTLARR). They pass an official order called an "Award" specifying how much money each landowner will receive.',
     ownerRole: 'DISTRICT_CALA',
     slaDays: 45,
   },
   {
     id: 'COMPENSATION_DISBURSED',
     order: 6,
+    phaseOrder: 3,
+    phaseTitle: 'Phase 3: Valuation & Payment',
     label: 'Compensation Disbursed',
     shortLabel: 'Disbursed (DBT)',
     legalRef: 'Sec 31 / PFMS Escrow',
+    whatHappens:
+      'The compensation money is paid out. DBT stands for Direct Benefit Transfer, meaning the funds are transferred straight into the verified bank accounts of the landowners (often routed via PFMS—the Public Financial Management System—or an escrow account) to prevent middlemen and delays.',
     ownerRole: 'DISTRICT_CALA',
     slaDays: 30,
   },
   {
     id: 'RR_IN_PROGRESS',
     order: 7,
+    phaseOrder: 4,
+    phaseTitle: 'Phase 4: Resettlement & Handover',
     label: 'R&R Implementation',
     shortLabel: 'R&R Active',
     legalRef: 'Sec 38 / Second Schedule',
+    whatHappens:
+      'R&R stands for Rehabilitation and Resettlement. Beyond paying for the land itself, if families are displaced or lose their primary livelihood, the government must provide additional support listed in the Second Schedule of the RFCTLARR Act—such as alternative housing, shifting allowances, subsistence grants, or employment/annuity support.',
     ownerRole: 'DISTRICT_CALA',
     slaDays: 60,
   },
   {
     id: 'POSSESSION_HANDED',
     order: 8,
+    phaseOrder: 4,
+    phaseTitle: 'Phase 4: Resettlement & Handover',
     label: 'Final Possession & Mutation',
     shortLabel: 'Possession',
     legalRef: 'Sec 38(1) Handover',
+    whatHappens:
+      'Once full compensation is paid and R&R entitlements are provided or assured under Section 38(1), the Collector formally takes physical possession of the land and hands it over to the project agency so construction work can begin.',
     ownerRole: 'DISTRICT_CALA',
     slaDays: 15,
   },
